@@ -23,3 +23,17 @@ export const createResult = async(result: Result) => {
      throw e; 
   }
 }
+
+export const deleteOldResults = async() => {
+  try {
+    const res = await api.delete("/expire-result");
+    const deletedCount = Number(res.data.deletedCount || 0);
+    toast.success(`ລຶບຂໍ້ມູນເກົ່າກວ່າ 7 ວັນສຳເລັດ (${deletedCount} ລາຍການ)`);
+    return deletedCount;
+  } catch (e: any) {
+    console.error(e);
+    const message = e?.response?.data?.message || "ການລຶບຂໍ້ມູນເກົ່າລົ້ມເຫຼວ";
+    toast.error(message);
+    throw e;
+  }
+}

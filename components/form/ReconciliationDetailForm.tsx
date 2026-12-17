@@ -288,7 +288,7 @@ export default function ReconciliationDetailModal({
                 <div>
                   <span className="text-slate-500 block text-xs">ວັນທີສ້າງ Result:</span>
                   <span className="font-medium text-slate-800">
-                    {new Date(data.createdAt).toLocaleString("lo-LA")}
+                    {new Date(data.createdAt).toLocaleString("en-GB")}
                   </span>
                 </div>
                 <div>

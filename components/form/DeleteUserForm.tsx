@@ -5,7 +5,9 @@ interface DeleteConfirmModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
-  userName: string; 
+  userName: string;
+  title?: string;
+  description?: string;
 }
 
 export default function DeleteConfirmModal({
@@ -13,8 +15,12 @@ export default function DeleteConfirmModal({
   onClose,
   onConfirm,
   userName,
+  title = "ຢືນຢັນການລົບຂໍ້ມູນ",
+  description,
 }: DeleteConfirmModalProps) {
   if (!isOpen) return null;
+
+  const defaultDescription = description ?? `ທ່ານແນ່ໃຈບໍ່ ທີ່ຈະຕ້ອງການລົບຜູ້ໃຊ້ງານ "${userName}" ນີ້ແມ່ນບໍ?`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-fadeIn">
@@ -23,7 +29,7 @@ export default function DeleteConfirmModal({
         <div className="flex justify-between items-center bg-rose-600 text-white px-6 py-4">
           <div className="flex items-center space-x-2">
             <AlertTriangle className="w-5 h-5" />
-            <h3 className="text-lg font-semibold">ຢືນຢັນການລົບຂໍ້ມູນ</h3>
+            <h3 className="text-lg font-semibold">{title}</h3>
           </div>
           <button
             onClick={onClose}
@@ -37,9 +43,7 @@ export default function DeleteConfirmModal({
             <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            <p className="text-sm">
-              ທ່ານແນ່ໃຈບບໍ ທີ່ຈະຕ້ອງການລົບຜູ້ໃຊ້ງານ <span className="font-bold text-slate-900">"{userName}"</span> ນີ້ແມ່ນບໍ?
-            </p>
+            <p className="text-sm">{defaultDescription}</p>
             <p className="text-xs text-slate-500">
               ການກະຳລົງນີ້ ບໍ່ສາມາດກູ້ຄືນຂໍ້ມູນໄດ້ ແລະ ຈະຖືກລົບອອກຈາກລະບົບຢ່າງຖາວອນ.
             </p>

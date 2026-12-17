@@ -6,13 +6,15 @@ import ProtectedRoute from "@/routes/ProtectedRoute";
 import { ResultColumn } from "@/components/table/TableHeaderList";
 import TableComponent from "@/components/table/Table";
 import { useResult } from "@/hooks/UserResult";
-import { Loader2, AlertCircle, Eye, Search, Calendar } from "lucide-react";
+import { Loader2, AlertCircle, Eye, Search, Calendar, Trash2 } from "lucide-react";
 import { Result } from "@/types/Result";
 import ReconciliationDetailModal from "@/components/form/ReconciliationDetailForm";
+import DeleteConfirmModal from "@/components/form/DeleteUserForm";
 
 export default function Reconciliation() {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-  const { results, loading, error } = useResult();
+  const [isDeleteOldModalOpen, setIsDeleteOldModalOpen] = useState(false);
+  const { results, loading, error, deletingOldResults, deleteOldResults } = useResult();
   const [searchTerm, setSearchTerm] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -22,6 +24,16 @@ export default function Reconciliation() {
     setSelectedResult(result);
     setIsDetailModalOpen(true);
   };
+
+  const handleDeleteOldResults = async () => {
+    try {
+      await deleteOldResults();
+      setIsDeleteOldModalOpen(false);
+    } catch {
+      setIsDeleteOldModalOpen(false);
+    }
+  };
+
   const filteredResults = useMemo(() => {
     if (!results) return [];
 
@@ -29,7 +41,7 @@ export default function Reconciliation() {
     const sortedResults = [...results].sort((a, b) => {
       const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return timeB - timeA; // ໃຫມ່ສຸດຢູ່ເທິງ
+      return timeB - timeA; // ໃຫມ່ສຸດຢູເທິງ
     });
 
     // 2. ກັ່ນຕອງ (Filter) ຕາມການຄົ້ນຫາ ແລະ ຊ່ວງວັນທີ
@@ -82,6 +94,15 @@ export default function Reconciliation() {
               <h1 className="text-2xl font-bold text-slate-800">ລາຍງານການທຽບຍອດ (Reconciliation Report)</h1>
               <p className="text-sm text-slate-500">ປະຫວັດ ແລະ ຜົນການຈັບຄູ່ຂໍ້ມູນທັງໝົດໃນລະບົບ</p>
             </div>
+            <button
+              type="button"
+              onClick={() => setIsDeleteOldModalOpen(true)}
+              disabled={deletingOldResults}
+              className="flex items-center gap-2 bg-rose-600 hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60 text-white px-4 py-2.5 rounded-xl font-medium shadow-sm transition-colors text-sm"
+            >
+              {deletingOldResults ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+              <span>{deletingOldResults ? "ກຳລັງລຶບ..." : "ລຶບຂໍ້ມູນທີ່ເກົ່າກວ່າ 7 ວັນ"}</span>
+            </button>
           </div>
 
           {/* Search & Date Filter Toolbar */}
@@ -136,7 +157,7 @@ export default function Reconciliation() {
 
           {error && (
             <div className="flex items-center gap-3 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <AlertCircle className="w-5 h-5 shrink-0" />
               <div className="text-sm">
                 <span className="font-semibold">ເກີດຂໍ້ຜິດພາດ: </span>
                 {error}
@@ -205,6 +226,15 @@ export default function Reconciliation() {
             isOpen={isDetailModalOpen}
             onClose={() => setIsDetailModalOpen(false)}
             data={selectedResult}
+          />
+
+          <DeleteConfirmModal
+            isOpen={isDeleteOldModalOpen}
+            onClose={() => setIsDeleteOldModalOpen(false)}
+            onConfirm={handleDeleteOldResults}
+            userName=""
+            title="ລຶບຂໍ້ມູນທີເກົ່າກວ່າ 7 ວັນ"
+            description="ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບຂໍ້ມູນ Result ທັງໝົດທີ່ມີວັນທີສ້າງເກົ່າກວ່າ 7 ວັນ?"
           />
         </div>
       </NavbarSidebar>
